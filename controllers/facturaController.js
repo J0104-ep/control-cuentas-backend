@@ -35,13 +35,9 @@ const obtenerTodas = async(req,res)=>{
 
 
         const {
-            usuario_id,
-            rol
-        } = req.query;
-
-
-
-        let consulta = supabase
+            data,
+            error
+        } = await supabase
 
         .from("facturas")
 
@@ -60,39 +56,8 @@ const obtenerTodas = async(req,res)=>{
 
 
 
-
-
-
-        // Trabajador solo sus facturas
-
-        if(
-            rol==="trabajador" &&
-            usuario_id
-        ){
-
-            consulta =
-            consulta.eq(
-                "usuario_id",
-                usuario_id
-            );
-
-        }
-
-
-
-
-
-
-        const {
-            data,
-            error
-        } = await consulta;
-
-
-
         if(error)
             throw error;
-
 
 
 
@@ -210,6 +175,8 @@ const crear = async(req,res)=>{
 
             valor,
 
+            dinero_entregado,
+
             fecha,
 
             hora
@@ -240,7 +207,6 @@ const crear = async(req,res)=>{
 
 
 
-
         let foto_url=null;
 
 
@@ -256,6 +222,23 @@ const crear = async(req,res)=>{
 
         }
 
+
+
+
+
+
+        const entregado =
+        Number(dinero_entregado || 0);
+
+
+
+        const total =
+        Number(valor);
+
+
+
+        const saldo =
+        total - entregado;
 
 
 
@@ -280,24 +263,56 @@ const crear = async(req,res)=>{
 
             usuario_id,
 
-            valor:Number(valor),
+
+            valor:total,
+
+
+            dinero_entregado:entregado,
+
+
+            saldo,
+
+
+            estado_pago:
+
+            saldo > 0
+
+            ? "pendiente"
+
+            : "pagada",
+
+
 
             foto_url,
 
+
+
             fecha:
+
             fecha ||
+
             obtenerFechaColombia(),
 
 
+
+
             hora:
+
             hora ||
+
             new Date()
+
             .toLocaleTimeString(
+
                 "en-GB",
+
                 {
-                    timeZone:
-                    "America/Bogota"
+
+                timeZone:
+                "America/Bogota"
+
                 }
+
             )
 
 
@@ -307,7 +322,9 @@ const crear = async(req,res)=>{
         .select(`
 
             *,
+
             clientes(nombre),
+
             usuarios(nombre)
 
         `)
@@ -319,10 +336,9 @@ const crear = async(req,res)=>{
 
 
 
-
         if(error)
-            throw error;
 
+            throw error;
 
 
 
@@ -336,6 +352,7 @@ const crear = async(req,res)=>{
             factura:data
 
         });
+
 
 
 
@@ -370,8 +387,6 @@ const crear = async(req,res)=>{
 
 
 
-
-
 // ===============================
 // Actualizar factura
 // ===============================
@@ -380,29 +395,6 @@ const actualizar = async(req,res)=>{
 
 
     try{
-
-
-        const {
-            rol
-        }=req.body;
-
-
-
-        if(rol!=="jefe"){
-
-
-            return res.status(403).json({
-
-                mensaje:
-                "No tienes permiso"
-
-            });
-
-        }
-
-
-
-
 
 
         const {
@@ -416,6 +408,7 @@ const actualizar = async(req,res)=>{
             hora
 
         }=req.body;
+
 
 
 
@@ -446,8 +439,11 @@ const actualizar = async(req,res)=>{
         })
 
         .eq(
+
             "id",
+
             req.params.id
+
         )
 
         .select()
@@ -458,12 +454,18 @@ const actualizar = async(req,res)=>{
 
 
 
+
+
         if(error)
+
             throw error;
 
 
 
+
+
         res.json(data);
+
 
 
 
@@ -484,6 +486,164 @@ const actualizar = async(req,res)=>{
 };
 
 
+
+
+
+
+
+
+
+
+
+// ===============================
+// Actualizar pago
+// ===============================
+
+const actualizarPago = async(req,res)=>{
+
+
+    try{
+
+
+        const {
+
+            dinero_entregado
+
+        }=req.body;
+
+
+
+
+
+        const {
+
+            data:factura,
+
+            error
+
+        }=await supabase
+
+        .from("facturas")
+
+        .select("valor")
+
+        .eq(
+
+            "id",
+
+            req.params.id
+
+        )
+
+        .single();
+
+
+
+
+
+        if(error)
+
+            throw error;
+
+
+
+
+
+
+        const entregado =
+        Number(dinero_entregado);
+
+
+
+        const saldo =
+
+        Number(factura.valor)
+
+        -
+        
+        entregado;
+
+
+
+
+
+
+
+        const {
+
+            data,
+
+            error:updateError
+
+        }=await supabase
+
+        .from("facturas")
+
+        .update({
+
+            dinero_entregado:entregado,
+
+            saldo,
+
+
+            estado_pago:
+
+            saldo > 0
+
+            ? "pendiente"
+
+            : "pagada"
+
+
+        })
+
+        .eq(
+
+            "id",
+
+            req.params.id
+
+        )
+
+        .select()
+
+        .single();
+
+
+
+
+
+
+
+        if(updateError)
+
+            throw updateError;
+
+
+
+
+
+
+        res.json(data);
+
+
+
+
+
+    }catch(error){
+
+
+        res.status(500).json({
+
+            mensaje:error.message
+
+        });
+
+
+    }
+
+
+};
 
 
 
@@ -504,30 +664,6 @@ const eliminar = async(req,res)=>{
 
 
         const {
-            rol
-        }=req.query;
-
-
-
-
-        if(rol!=="jefe"){
-
-
-            return res.status(403).json({
-
-                mensaje:
-                "No tienes permiso para eliminar"
-
-            });
-
-
-        }
-
-
-
-
-
-        const {
 
             error
 
@@ -538,15 +674,22 @@ const eliminar = async(req,res)=>{
         .delete()
 
         .eq(
+
             "id",
+
             req.params.id
+
         );
 
 
 
 
+
+
         if(error)
+
             throw error;
+
 
 
 
@@ -557,6 +700,8 @@ const eliminar = async(req,res)=>{
             "Factura eliminada correctamente"
 
         });
+
+
 
 
 
@@ -581,7 +726,9 @@ const eliminar = async(req,res)=>{
 
 
 
+
 module.exports={
+
 
     obtenerTodas,
 
@@ -591,6 +738,9 @@ module.exports={
 
     actualizar,
 
+    actualizarPago,
+
     eliminar
+
 
 };

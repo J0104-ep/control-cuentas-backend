@@ -2,8 +2,9 @@ const supabase = require("../config/supabase");
 
 
 
+
 // =====================================
-// DASHBOARD JEFE
+// DASHBOARD GENERAL
 // =====================================
 
 const obtenerDashboard = async(req,res)=>{
@@ -12,7 +13,13 @@ const obtenerDashboard = async(req,res)=>{
 try{
 
 
-const {count:totalClientes}=await supabase
+
+// ===============================
+// TOTAL CLIENTES
+// ===============================
+
+
+const {count:totalClientes,error:errorClientes}=await supabase
 
 .from("clientes")
 
@@ -20,19 +27,8 @@ const {count:totalClientes}=await supabase
 
 
 
-
-
-
-const {count:totalTrabajadores}=await supabase
-
-.from("usuarios")
-
-.select("*",{count:"exact",head:true})
-
-.eq(
-"rol",
-"trabajador"
-);
+if(errorClientes)
+throw errorClientes;
 
 
 
@@ -40,6 +36,9 @@ const {count:totalTrabajadores}=await supabase
 
 
 
+// ===============================
+// OBTENER FACTURAS
+// ===============================
 
 
 const {data:facturas,error}=await supabase
@@ -81,11 +80,19 @@ throw error;
 
 
 
+
+// ===============================
+// TOTAL VENDIDO GENERAL
+// ===============================
+
+
 const totalVentas = facturas.reduce(
 
-(total,factura)=>
+(total,factura)=>{
 
-total + Number(factura.valor),
+return total + Number(factura.valor || 0);
+
+},
 
 0
 
@@ -96,6 +103,136 @@ total + Number(factura.valor),
 
 
 
+
+
+
+// ===============================
+// TOTAL USUARIOS
+// ===============================
+
+
+const {data:usuarios,error:errorUsuarios}=await supabase
+
+.from("usuarios")
+
+.select(`
+
+id,
+
+nombre,
+
+total_ventas,
+
+dinero_entregado,
+
+saldo_pendiente
+
+`)
+
+.eq(
+
+"activo",
+
+true
+
+);
+
+
+
+
+
+
+if(errorUsuarios)
+throw errorUsuarios;
+
+
+
+
+
+
+
+
+
+// ===============================
+// RESUMEN POR PERSONA
+// ===============================
+
+
+const resumenUsuarios = usuarios.map(usuario=>{
+
+
+const facturasUsuario = facturas.filter(
+
+factura=>
+
+factura.usuario_id === usuario.id
+
+);
+
+
+
+
+const totalVendido = facturasUsuario.reduce(
+
+(total,factura)=>
+
+total + Number(factura.valor || 0),
+
+0
+
+);
+
+
+
+
+
+const entregado = Number(
+
+usuario.dinero_entregado || 0
+
+);
+
+
+
+
+
+return{
+
+
+id:usuario.id,
+
+
+nombre:usuario.nombre,
+
+
+totalVendido,
+
+
+dineroEntregado:entregado,
+
+
+saldoPendiente:
+
+totalVendido - entregado
+
+
+};
+
+
+
+});
+
+
+
+
+
+
+
+
+
+// ===============================
+// RESPUESTA
+// ===============================
 
 
 res.json({
@@ -107,293 +244,9 @@ totalVentas,
 totalClientes,
 
 
-totalTrabajadores,
+totalUsuarios:
 
-
-totalFacturas:
-facturas.length,
-
-
-
-ultimasFacturas:
-
-facturas.slice(0,5)
-
-
-
-});
-
-
-
-
-
-}catch(error){
-
-
-console.error(error);
-
-
-
-res.status(500).json({
-
-mensaje:error.message
-
-});
-
-
-}
-
-
-
-};
-
-
-
-
-
-
-
-
-
-
-
-// =====================================
-// DASHBOARD TRABAJADOR
-// =====================================
-
-
-const obtenerDashboardTrabajador = async(req,res)=>{
-
-
-try{
-
-
-const {id}=req.params;
-
-
-
-
-
-const hoy = new Date()
-
-.toISOString()
-
-.split("T")[0];
-
-
-
-
-
-
-
-
-
-// ===============================
-// FACTURAS DEL TRABAJADOR HOY
-// ===============================
-
-
-const {data:facturas,error}=await supabase
-
-
-.from("facturas")
-
-
-.select(`
-
-*,
-
-clientes(nombre),
-
-usuarios(nombre)
-
-`)
-
-
-.eq(
-
-"usuario_id",
-
-id
-
-)
-
-
-.eq(
-
-"fecha",
-
-hoy
-
-)
-
-
-.order(
-
-"created_at",
-
-{
-
-ascending:false
-
-}
-
-);
-
-
-
-
-
-
-if(error)
-throw error;
-
-
-
-
-
-
-
-
-
-// ===============================
-// TOTAL VENDIDO HOY
-// ===============================
-
-
-const totalVentas = facturas.reduce(
-
-(total,factura)=>
-
-total + Number(factura.valor),
-
-0
-
-);
-
-
-
-
-
-
-
-
-
-// ===============================
-// DATOS FINANCIEROS TRABAJADOR
-// ===============================
-
-
-const {data:usuario,error:errorUsuario}=await supabase
-
-
-.from("usuarios")
-
-
-.select(`
-
-total_ventas,
-
-dinero_entregado,
-
-saldo_pendiente
-
-`)
-
-
-.eq(
-
-"id",
-
-id
-
-)
-
-
-.single();
-
-
-
-
-
-
-
-if(errorUsuario)
-throw errorUsuario;
-
-
-
-
-
-
-
-
-
-// Calcular pendiente real
-
-
-const dineroEntregado =
-
-Number(
-usuario.dinero_entregado || 0
-);
-
-
-
-
-
-const saldoPendiente =
-
-Number(totalVentas)
-
--
-
-dineroEntregado;
-
-
-
-
-
-
-
-
-
-// Actualizar valores del trabajador
-
-
-await supabase
-
-.from("usuarios")
-
-.update({
-
-total_ventas:totalVentas,
-
-saldo_pendiente:saldoPendiente
-
-})
-
-.eq(
-
-"id",
-
-id
-
-);
-
-
-
-
-
-
-
-
-
-res.json({
-
-
-totalVentas,
-
+usuarios.length,
 
 
 totalFacturas:
@@ -402,12 +255,7 @@ facturas.length,
 
 
 
-
-dineroEntregado,
-
-
-
-saldoPendiente,
+resumenUsuarios,
 
 
 
@@ -430,7 +278,7 @@ facturas.slice(0,5)
 
 console.error(
 
-"Error dashboard trabajador:",
+"Error dashboard:",
 
 error
 
@@ -463,10 +311,7 @@ mensaje:error.message
 module.exports={
 
 
-obtenerDashboard,
-
-
-obtenerDashboardTrabajador
+obtenerDashboard
 
 
 };

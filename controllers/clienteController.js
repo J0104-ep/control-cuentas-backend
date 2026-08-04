@@ -4,409 +4,424 @@ const Client = require("../models/Client");
 const clienteController = {
 
 
-    // ============================
-    // OBTENER TODAS LAS TIENDAS
-    // ============================
+// ============================
+// OBTENER TODOS LOS CLIENTES
+// ============================
 
-    async obtenerTodos(req, res) {
+async obtenerTodos(req,res){
 
-        try {
-
-
-            const { data, error } = await Client.obtenerTodos();
+    try{
 
 
-            if(error){
-
-                return res.status(400).json({
-                    mensaje:"Error obteniendo tiendas",
-                    error:error.message
-                });
-
-            }
-
-
-            res.json(data);
+        const {data,error} = await Client.obtenerTodos();
 
 
 
-        } catch(error){
+        if(error){
 
+            return res.status(400).json({
 
-            res.status(500).json({
-
-                mensaje:"Error del servidor",
+                mensaje:"Error obteniendo clientes",
                 error:error.message
 
             });
 
-
-        }
-
-    },
-
-
-
-
-
-    // ============================
-    // OBTENER TIENDA POR ID
-    // ============================
-
-
-    async obtenerPorId(req,res){
-
-
-        try{
-
-
-            const {id}=req.params;
-
-
-
-            const {data,error}=await Client.obtenerPorId(id);
-
-
-
-            if(error){
-
-
-                return res.status(404).json({
-
-                    mensaje:"Tienda no encontrada"
-
-                });
-
-
-            }
-
-
-
-            res.json(data);
-
-
-
-        }catch(error){
-
-
-            res.status(500).json({
-
-                mensaje:"Error del servidor",
-                error:error.message
-
-            });
-
-
         }
 
 
-    },
 
+        res.json(data);
 
 
 
+    }catch(error){
 
 
+        res.status(500).json({
 
-    // ============================
-    // CREAR NUEVA TIENDA
-    // SOLO NOMBRE
-    // ============================
+            mensaje:"Error del servidor",
+            error:error.message
 
-
-    async crear(req,res){
-
-
-        try{
-
-
-            const {
-                nombre
-            } = req.body;
-
-
-
-
-            if(!nombre || nombre.trim()===""){
-
-
-                return res.status(400).json({
-
-                    mensaje:"El nombre de la tienda es obligatorio"
-
-                });
-
-
-            }
-
-
-
-
-            const nuevaTienda={
-
-
-                nombre:nombre.trim(),
-
-                telefono:null,
-
-                direccion:null,
-
-                activo:true
-
-
-            };
-
-
-
-
-
-            const {data,error}=await Client.crear(
-                nuevaTienda
-            );
-
-
-
-
-            if(error){
-
-
-                return res.status(400).json({
-
-                    mensaje:"No fue posible crear la tienda",
-                    error:error.message
-
-                });
-
-
-            }
-
-
-
-
-            res.status(201).json({
-
-
-                mensaje:"Tienda creada correctamente",
-
-                tienda:data
-
-
-            });
-
-
-
-
-
-
-        }catch(error){
-
-
-
-            res.status(500).json({
-
-                mensaje:"Error del servidor",
-                error:error.message
-
-            });
-
-
-
-        }
-
-
-    },
-
-
-
-
-
-
-
-
-    // ============================
-    // ACTUALIZAR TIENDA
-    // ============================
-
-
-    async actualizar(req,res){
-
-
-        try{
-
-
-            const {id}=req.params;
-
-
-
-            const {
-
-                nombre
-
-            }=req.body;
-
-
-
-
-            if(!nombre || nombre.trim()===""){
-
-
-                return res.status(400).json({
-
-                    mensaje:"El nombre es obligatorio"
-
-                });
-
-
-            }
-
-
-
-
-
-
-            const {data,error}=await Client.actualizar(
-
-                id,
-
-                {
-
-                    nombre:nombre.trim()
-
-                }
-
-            );
-
-
-
-
-
-            if(error){
-
-
-                return res.status(400).json({
-
-                    mensaje:"Error actualizando tienda",
-                    error:error.message
-
-                });
-
-
-            }
-
-
-
-
-
-
-            res.json({
-
-                mensaje:"Tienda actualizada correctamente",
-
-                tienda:data
-
-            });
-
-
-
-
-
-
-        }catch(error){
-
-
-            res.status(500).json({
-
-                mensaje:"Error del servidor",
-                error:error.message
-
-            });
-
-
-
-        }
-
-
-    },
-
-
-
-
-
-
-
-
-
-    // ============================
-    // ELIMINAR TIENDA
-    // ============================
-
-
-    async eliminar(req,res){
-
-
-        try{
-
-
-            const {id}=req.params;
-
-
-
-
-            const {error}=await Client.eliminar(id);
-
-
-
-
-            if(error){
-
-
-                return res.status(400).json({
-
-                    mensaje:"No fue posible eliminar la tienda",
-                    error:error.message
-
-                });
-
-
-            }
-
-
-
-
-            res.json({
-
-                mensaje:"Tienda eliminada correctamente"
-
-            });
-
-
-
-
-
-
-        }catch(error){
-
-
-
-            res.status(500).json({
-
-                mensaje:"Error del servidor",
-                error:error.message
-
-            });
-
-
-
-        }
+        });
 
 
     }
 
 
+},
+
+
+
+
+
+// ============================
+// OBTENER CLIENTE POR ID
+// ============================
+
+async obtenerPorId(req,res){
+
+
+    try{
+
+
+        const {id}=req.params;
+
+
+
+        const {data,error}=await Client.obtenerPorId(id);
+
+
+
+        if(error){
+
+
+            return res.status(404).json({
+
+                mensaje:"Cliente no encontrado"
+
+            });
+
+
+        }
+
+
+
+        res.json(data);
+
+
+
+    }catch(error){
+
+
+        res.status(500).json({
+
+            mensaje:"Error del servidor",
+            error:error.message
+
+        });
+
+
+    }
+
+
+},
+
+
+
+
+
+
+
+
+// ============================
+// CREAR CLIENTE
+// ============================
+
+async crear(req,res){
+
+
+    try{
+
+
+        const {
+
+            nombre,
+            telefono,
+            direccion
+
+        } = req.body;
+
+
+
+
+        if(!nombre || nombre.trim()===""){
+
+
+            return res.status(400).json({
+
+                mensaje:"El nombre del cliente es obligatorio"
+
+            });
+
+
+        }
+
+
+
+
+        const nuevoCliente={
+
+
+            nombre:nombre.trim(),
+
+            telefono:
+            telefono || null,
+
+            direccion:
+            direccion || null,
+
+            activo:true
+
+
+        };
+
+
+
+
+
+
+        const {data,error}=await Client.crear(
+            nuevoCliente
+        );
+
+
+
+
+
+        if(error){
+
+
+            return res.status(400).json({
+
+                mensaje:"No fue posible crear el cliente",
+
+                error:error.message
+
+            });
+
+
+        }
+
+
+
+
+
+        res.status(201).json({
+
+
+            mensaje:"Cliente creado correctamente",
+
+            cliente:data
+
+
+        });
+
+
+
+
+
+    }catch(error){
+
+
+        res.status(500).json({
+
+            mensaje:"Error del servidor",
+
+            error:error.message
+
+        });
+
+
+    }
+
+
+},
+
+
+
+
+
+
+
+// ============================
+// ACTUALIZAR CLIENTE
+// ============================
+
+async actualizar(req,res){
+
+
+    try{
+
+
+        const {id}=req.params;
+
+
+
+        const {
+
+            nombre,
+            telefono,
+            direccion
+
+        }=req.body;
+
+
+
+
+        if(!nombre || nombre.trim()===""){
+
+
+            return res.status(400).json({
+
+                mensaje:"El nombre es obligatorio"
+
+            });
+
+
+        }
+
+
+
+
+        const {data,error}=await Client.actualizar(
+
+            id,
+
+            {
+
+                nombre:nombre.trim(),
+
+                telefono:
+                telefono || null,
+
+                direccion:
+                direccion || null
+
+
+            }
+
+        );
+
+
+
+
+
+        if(error){
+
+
+            return res.status(400).json({
+
+                mensaje:"Error actualizando cliente",
+
+                error:error.message
+
+            });
+
+
+        }
+
+
+
+
+
+        res.json({
+
+
+            mensaje:"Cliente actualizado correctamente",
+
+            cliente:data
+
+
+        });
+
+
+
+
+
+    }catch(error){
+
+
+        res.status(500).json({
+
+            mensaje:"Error del servidor",
+
+            error:error.message
+
+        });
+
+
+    }
+
+
+},
+
+
+
+
+
+
+
+
+
+// ============================
+// ELIMINAR CLIENTE
+// ============================
+
+async eliminar(req,res){
+
+
+    try{
+
+
+        const {id}=req.params;
+
+
+
+
+        const {error}=await Client.eliminar(id);
+
+
+
+
+        if(error){
+
+
+            return res.status(400).json({
+
+                mensaje:"No fue posible eliminar cliente",
+
+                error:error.message
+
+            });
+
+
+        }
+
+
+
+
+
+        res.json({
+
+            mensaje:"Cliente eliminado correctamente"
+
+        });
+
+
+
+
+
+    }catch(error){
+
+
+        res.status(500).json({
+
+            mensaje:"Error del servidor",
+
+            error:error.message
+
+        });
+
+
+    }
+
+
+}
+
+
 
 
 };
-
 
 
 

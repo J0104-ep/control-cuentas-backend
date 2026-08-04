@@ -1,21 +1,55 @@
 const express = require("express");
+
 const router = express.Router();
 
 const clienteController = require("../controllers/clienteController");
 
-// Obtener todos los clientes
-router.get("/", clienteController.obtenerTodos);
 
-// Obtener un cliente por ID
-router.get("/:id", clienteController.obtenerPorId);
 
-// Crear cliente
-router.post("/", clienteController.crear);
+// =====================================
+// CLIENTES / TIENDAS
+// Acceso general para todos los usuarios
+// =====================================
 
-// Actualizar cliente
-router.put("/:id", clienteController.actualizar);
 
-// Eliminar cliente
-router.delete("/:id", clienteController.eliminar);
+// Obtener todas las tiendas
+router.get(
+    "/",
+    clienteController.obtenerTodos
+);
+
+
+
+// Obtener tienda por ID
+router.get(
+    "/:id",
+    clienteController.obtenerPorId
+);
+
+
+
+// Crear tienda
+router.post(
+    "/",
+    clienteController.crear
+);
+
+
+
+// Actualizar tienda
+router.put(
+    "/:id",
+    clienteController.actualizar
+);
+
+
+
+// Eliminar tienda
+router.delete(
+    "/:id",
+    clienteController.eliminar
+);
+
+
 
 module.exports = router;

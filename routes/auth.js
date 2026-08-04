@@ -4,6 +4,12 @@ const router = express.Router();
 const supabase = require("../config/supabase");
 
 
+
+// =====================================
+// LOGIN GENERAL DE USUARIOS
+// Todos tienen los mismos permisos
+// =====================================
+
 router.post("/login", async (req,res)=>{
 
 
@@ -14,7 +20,7 @@ router.post("/login", async (req,res)=>{
 
 
 
-        if(!nombre){
+        if(!nombre || nombre.trim()===""){
 
 
             return res.status(400).json({
@@ -30,17 +36,30 @@ router.post("/login", async (req,res)=>{
 
 
 
+
         const {data,error}=await supabase
+
 
         .from("usuarios")
 
+
         .select("*")
 
-        .ilike("nombre",nombre)
 
-        .eq("activo",true)
+        .ilike(
+            "nombre",
+            `%${nombre.trim()}%`
+        )
+
+
+        .eq(
+            "activo",
+            true
+        )
+
 
         .single();
+
 
 
 
@@ -65,17 +84,24 @@ router.post("/login", async (req,res)=>{
 
 
 
+        // ==============================
+        // ACTUALIZAR ÚLTIMA SESIÓN
+        // ==============================
+
+
         const hoy = new Date()
-        .toISOString()
-        .split("T")[0];
+
+        .toLocaleDateString(
+            "en-CA",
+            {
+                timeZone:"America/Bogota"
+            }
+        );
 
 
 
 
 
-
-
-        // Revisar si ya inició sesión hoy
 
         if(data.ultima_sesion !== hoy){
 
@@ -83,7 +109,9 @@ router.post("/login", async (req,res)=>{
 
             const {error:updateError}=await supabase
 
+
             .from("usuarios")
+
 
             .update({
 
@@ -91,7 +119,13 @@ router.post("/login", async (req,res)=>{
 
             })
 
-            .eq("id",data.id);
+
+            .eq(
+                "id",
+                data.id
+            );
+
+
 
 
 
@@ -118,7 +152,6 @@ router.post("/login", async (req,res)=>{
             mensaje:"Inicio correcto",
 
 
-
             usuario:data
 
 
@@ -130,7 +163,10 @@ router.post("/login", async (req,res)=>{
 
 
 
+
+
     }catch(error){
+
 
 
         console.error(
@@ -142,9 +178,12 @@ router.post("/login", async (req,res)=>{
 
         res.status(500).json({
 
-            mensaje:"Error en login"
+            mensaje:"Error en login",
+
+            error:error.message
 
         });
+
 
 
     }
@@ -155,4 +194,6 @@ router.post("/login", async (req,res)=>{
 
 
 
-module.exports=router;
+
+
+module.exports = router;

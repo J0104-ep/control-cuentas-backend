@@ -5,46 +5,79 @@ const router = express.Router();
 const usuarioController = require("../controllers/usuarioController");
 
 
-// obtener usuarios
+
+// ===============================
+// PRUEBA DE RUTA
+// ===============================
+
+router.get(
+    "/prueba",
+    (req, res) => {
+
+        res.json({
+
+            mensaje: "Ruta usuarios funcionando correctamente"
+
+        });
+
+    }
+);
+
+
+
+// ===============================
+// OBTENER TODOS LOS USUARIOS
+// ===============================
+
 router.get(
     "/",
     usuarioController.obtenerTodos
 );
 
 
-// login por nombre
-router.post(
-    "/login",
-    usuarioController.login
+
+// ===============================
+// OBTENER USUARIO POR ID
+// ===============================
+
+router.get(
+    "/:id",
+    usuarioController.obtenerPorId
 );
 
 
-// crear usuario
+
+// ===============================
+// CREAR USUARIO
+// ===============================
+
 router.post(
     "/",
     usuarioController.crear
 );
 
 
-// actualizar usuario
+
+// ===============================
+// ACTUALIZAR USUARIO
+// ===============================
+
 router.put(
     "/:id",
     usuarioController.actualizar
 );
 
 
-// eliminar usuario
+
+// ===============================
+// ELIMINAR USUARIO
+// ===============================
+
 router.delete(
     "/:id",
     usuarioController.eliminar
 );
 
-
-// registrar entrega de dinero
-router.put(
-    "/:id/entrega",
-    usuarioController.entregarDinero
-);
 
 
 module.exports = router;

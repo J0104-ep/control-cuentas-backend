@@ -3,19 +3,19 @@ const express = require("express");
 const router = express.Router();
 
 const {
-    obtenerDashboard,
-    obtenerDashboardTrabajador
+    obtenerDashboard
 } = require("../controllers/dashboardController");
 
 
-// Dashboard jefe
-router.get("/", obtenerDashboard);
 
+// =====================================
+// DASHBOARD GENERAL
+// Todos los usuarios pueden ver la información
+// =====================================
 
-// Dashboard trabajador
 router.get(
-    "/trabajador/:id",
-    obtenerDashboardTrabajador
+    "/",
+    obtenerDashboard
 );
 
 

@@ -5,96 +5,64 @@ const supabase = require("../config/supabase");
 // LOGIN POR NOMBRE
 // =====================================
 
-exports.login = async (req,res)=>{
+exports.login = async (req, res) => {
+
+    try {
+
+        const { nombre } = req.body;
 
 
-    try{
-
-
-        const {nombre} = req.body;
-
-
-
-        if(!nombre){
+        if (!nombre) {
 
             return res.status(400).json({
-
-                mensaje:"El nombre es obligatorio"
-
+                mensaje: "El nombre es obligatorio"
             });
 
         }
-
-
-
 
 
 
         // Buscar usuario
 
-        const {data:usuario,error}=await supabase
+        const { data: usuario, error } = await supabase
 
-        .from("usuarios")
+            .from("usuarios")
 
-        .select("*")
+            .select("*")
 
-        .eq(
-            "nombre",
-            nombre
-        )
+            .eq("nombre", nombre)
 
-        .single();
+            .single();
 
 
 
-
-
-        if(error || !usuario){
-
+        if (error || !usuario) {
 
             return res.status(404).json({
-
-                mensaje:"Usuario no encontrado"
-
+                mensaje: "Usuario no encontrado"
             });
-
 
         }
 
 
 
+        // Validar usuario activo
 
-
-
-        if(!usuario.activo){
-
+        if (!usuario.activo) {
 
             return res.status(401).json({
-
-                mensaje:"Usuario inactivo"
-
+                mensaje: "Usuario inactivo"
             });
 
-
         }
-
-
-
-
-
 
 
 
         // Fecha actual
 
         const hoy = new Date()
-        .toISOString()
-        .split("T")[0];
-
-
-
-
-
+            .toISOString()
+            .split("T")[0];
 
 
 
@@ -102,77 +70,49 @@ exports.login = async (req,res)=>{
 
         await supabase
 
-        .from("usuarios")
+            .from("usuarios")
 
-        .update({
+            .update({
+                ultima_sesion: hoy
+            })
 
-            ultima_sesion:hoy
-
-        })
-
-        .eq(
-            "id",
-            usuario.id
-        );
+            .eq("id", usuario.id);
 
 
 
-
-
-
-
+        // Respuesta
 
         res.json({
 
+            mensaje: "Inicio correcto",
 
-            mensaje:
-            "Inicio correcto",
+            usuario: {
 
+                id: usuario.id,
 
+                nombre: usuario.nombre,
 
-            usuario:{
-
-
-                id:usuario.id,
-
-                nombre:usuario.nombre,
-
-                rol:usuario.rol,
-
-                ultima_sesion:hoy
-
+                ultima_sesion: hoy
 
             }
-
-
 
         });
 
 
 
+    } catch (error) {
 
 
-
-
-    }catch(error){
-
-
-
-        console.error(
-            "Error login:",
-            error
-        );
-
+        console.error("Error login:", error);
 
 
         res.status(500).json({
 
-            mensaje:error.message
+            mensaje: error.message
 
         });
 
 
     }
-
 
 };

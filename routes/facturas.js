@@ -6,30 +6,85 @@ const facturaController = require("../controllers/facturaController");
 
 const upload = require("../middleware/upload");
 
-// Obtener todas las facturas
-router.get("/", facturaController.obtenerTodas);
 
-// Obtener una factura por ID
-router.get("/:id", facturaController.obtenerPorId);
 
-// Crear factura
+// =====================================
+// OBTENER TODAS LAS FACTURAS
+// =====================================
+
+router.get(
+  "/",
+  facturaController.obtenerTodas
+);
+
+
+
+
+// =====================================
+// OBTENER FACTURA POR ID
+// =====================================
+
+router.get(
+  "/:id",
+  facturaController.obtenerPorId
+);
+
+
+
+
+// =====================================
+// CREAR FACTURA
+// =====================================
+
 router.post(
   "/",
   upload.single("imagen"),
   facturaController.crear
 );
 
-// Actualizar factura (permite cambiar la imagen)
+
+
+
+// =====================================
+// ACTUALIZAR FACTURA
+// =====================================
+
 router.put(
   "/:id",
   upload.single("imagen"),
   facturaController.actualizar
 );
 
-// Eliminar factura
+
+
+
+// =====================================
+// ACTUALIZAR PAGO DE FACTURA
+// =====================================
+// Ejemplo:
+// PUT /facturas/id/pago
+// Body:
+// {
+//    "dinero_entregado":30000
+// }
+
+router.put(
+  "/:id/pago",
+  facturaController.actualizarPago
+);
+
+
+
+
+// =====================================
+// ELIMINAR FACTURA
+// =====================================
+
 router.delete(
   "/:id",
   facturaController.eliminar
 );
+
+
 
 module.exports = router;

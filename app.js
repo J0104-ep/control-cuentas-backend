@@ -6,8 +6,6 @@ const usuarioRoutes = require("./routes/usuarios");
 const clienteRoutes = require("./routes/clientes");
 const facturaRoutes = require("./routes/facturas");
 const dashboardRoutes = require("./routes/dashboard");
-const trabajadorRoutes = require("./routes/trabajadores");
-
 
 const app = express();
 
@@ -32,9 +30,6 @@ app.use("/clientes", clienteRoutes);
 app.use("/facturas", facturaRoutes);
 
 app.use("/dashboard", dashboardRoutes);
-
-app.use("/trabajadores", trabajadorRoutes);
-
 
 
 module.exports = app;
