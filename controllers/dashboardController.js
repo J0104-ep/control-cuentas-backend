@@ -4,6 +4,26 @@ const supabase = require("../config/supabase");
 
 
 // =====================================
+// FECHA COLOMBIA
+// =====================================
+
+const obtenerFechaColombia = () => {
+
+    return new Date()
+        .toLocaleDateString(
+            "en-CA",
+            {
+                timeZone:"America/Bogota"
+            }
+        );
+
+};
+
+
+
+
+
+// =====================================
 // DASHBOARD GENERAL
 // =====================================
 
@@ -13,10 +33,13 @@ const obtenerDashboard = async(req,res)=>{
 try{
 
 
+const hoy = obtenerFechaColombia();
 
-// ===============================
+
+
+// =====================================
 // TOTAL CLIENTES
-// ===============================
+// =====================================
 
 
 const {count:totalClientes,error:errorClientes}=await supabase
@@ -36,9 +59,10 @@ throw errorClientes;
 
 
 
-// ===============================
-// OBTENER FACTURAS
-// ===============================
+
+// =====================================
+// FACTURAS DEL DIA
+// =====================================
 
 
 const {data:facturas,error}=await supabase
@@ -55,6 +79,14 @@ usuarios(nombre)
 
 `)
 
+.eq(
+
+"fecha",
+
+hoy
+
+)
+
 .order(
 
 "created_at",
@@ -70,7 +102,6 @@ ascending:false
 
 
 
-
 if(error)
 throw error;
 
@@ -81,9 +112,10 @@ throw error;
 
 
 
-// ===============================
-// TOTAL VENDIDO GENERAL
-// ===============================
+
+// =====================================
+// TOTAL VENDIDO HOY
+// =====================================
 
 
 const totalVentas = facturas.reduce(
@@ -106,9 +138,10 @@ return total + Number(factura.valor || 0);
 
 
 
-// ===============================
-// TOTAL USUARIOS
-// ===============================
+
+// =====================================
+// USUARIOS ACTIVOS
+// =====================================
 
 
 const {data:usuarios,error:errorUsuarios}=await supabase
@@ -120,8 +153,6 @@ const {data:usuarios,error:errorUsuarios}=await supabase
 id,
 
 nombre,
-
-total_ventas,
 
 dinero_entregado,
 
@@ -141,7 +172,6 @@ true
 
 
 
-
 if(errorUsuarios)
 throw errorUsuarios;
 
@@ -153,9 +183,9 @@ throw errorUsuarios;
 
 
 
-// ===============================
-// RESUMEN POR PERSONA
-// ===============================
+// =====================================
+// RESUMEN POR TRABAJADOR DEL DIA
+// =====================================
 
 
 const resumenUsuarios = usuarios.map(usuario=>{
@@ -163,7 +193,7 @@ const resumenUsuarios = usuarios.map(usuario=>{
 
 const facturasUsuario = facturas.filter(
 
-factura=>
+factura =>
 
 factura.usuario_id === usuario.id
 
@@ -172,11 +202,14 @@ factura.usuario_id === usuario.id
 
 
 
+
 const totalVendido = facturasUsuario.reduce(
 
-(total,factura)=>
+(total,factura)=>{
 
-total + Number(factura.valor || 0),
+return total + Number(factura.valor || 0);
+
+},
 
 0
 
@@ -196,7 +229,9 @@ usuario.dinero_entregado || 0
 
 
 
-return{
+
+
+return {
 
 
 id:usuario.id,
@@ -216,6 +251,7 @@ saldoPendiente:
 totalVendido - entregado
 
 
+
 };
 
 
@@ -230,12 +266,15 @@ totalVendido - entregado
 
 
 
-// ===============================
+// =====================================
 // RESPUESTA
-// ===============================
+// =====================================
 
 
 res.json({
+
+
+fecha:hoy,
 
 
 totalVentas,
@@ -247,6 +286,7 @@ totalClientes,
 totalUsuarios:
 
 usuarios.length,
+
 
 
 totalFacturas:
@@ -266,8 +306,6 @@ facturas.slice(0,5)
 
 
 });
-
-
 
 
 
@@ -299,7 +337,6 @@ mensaje:error.message
 
 
 };
-
 
 
 

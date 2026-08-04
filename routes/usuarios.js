@@ -6,29 +6,7 @@ const usuarioController = require("../controllers/usuarioController");
 
 
 
-// ===============================
-// PRUEBA DE RUTA
-// ===============================
-
-router.get(
-    "/prueba",
-    (req, res) => {
-
-        res.json({
-
-            mensaje: "Ruta usuarios funcionando correctamente"
-
-        });
-
-    }
-);
-
-
-
-// ===============================
-// OBTENER TODOS LOS USUARIOS
-// ===============================
-
+// OBTENER TODOS
 router.get(
     "/",
     usuarioController.obtenerTodos
@@ -36,10 +14,7 @@ router.get(
 
 
 
-// ===============================
-// OBTENER USUARIO POR ID
-// ===============================
-
+// OBTENER POR ID
 router.get(
     "/:id",
     usuarioController.obtenerPorId
@@ -47,10 +22,7 @@ router.get(
 
 
 
-// ===============================
-// CREAR USUARIO
-// ===============================
-
+// CREAR
 router.post(
     "/",
     usuarioController.crear
@@ -58,10 +30,7 @@ router.post(
 
 
 
-// ===============================
-// ACTUALIZAR USUARIO
-// ===============================
-
+// ACTUALIZAR
 router.put(
     "/:id",
     usuarioController.actualizar
@@ -69,10 +38,7 @@ router.put(
 
 
 
-// ===============================
-// ELIMINAR USUARIO
-// ===============================
-
+// ELIMINAR
 router.delete(
     "/:id",
     usuarioController.eliminar
