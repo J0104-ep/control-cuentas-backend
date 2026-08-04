@@ -4,13 +4,11 @@ const supabase = require("../config/supabase");
 class User {
 
 
-
     // =========================
     // OBTENER TODOS LOS USUARIOS
     // =========================
 
     static async obtenerTodos() {
-
 
         return await supabase
 
@@ -20,9 +18,7 @@ class User {
 
             .order("nombre");
 
-
     }
-
 
 
 
@@ -35,14 +31,16 @@ class User {
     static async obtenerPorId(id) {
 
 
-        if(!id){
+        if (!id) {
 
             return {
 
-                data:null,
+                data: null,
 
-                error:{
-                    message:"ID requerido"
+                error: {
+
+                    message: "ID requerido"
+
                 }
 
             };
@@ -63,8 +61,6 @@ class User {
 
 
     }
-
-
 
 
 
@@ -102,9 +98,6 @@ class User {
 
 
 
-
-
-
     // =========================
     // CREAR USUARIO
     // =========================
@@ -124,9 +117,6 @@ class User {
 
 
     }
-
-
-
 
 
 
@@ -161,9 +151,6 @@ class User {
 
 
 
-
-
-
     // =========================
     // ELIMINAR USUARIO
     // =========================
@@ -189,37 +176,26 @@ class User {
 
 
 
-
-
-
     // =========================
     // REGISTRAR DINERO ENTREGADO
     // =========================
 
-    static async entregarDinero(id,valor){
+    static async entregarDinero(id, valor) {
 
 
-
-        const {
-
-            data:user,
-
-            error
-
-        } = await this.obtenerPorId(id);
-
-
-
-
-
-
-        if(error || !user){
+        if (!id) {
 
 
             return {
 
 
-                error:"Usuario no encontrado"
+                data: null,
+
+                error: {
+
+                    message: "ID de usuario requerido"
+
+                }
 
 
             };
@@ -231,57 +207,50 @@ class User {
 
 
 
+        if (!valor || Number(valor) <= 0) {
 
 
-
-        const nuevoEntregado =
-
-            Number(user.dinero_entregado || 0)
-
-            +
-
-            Number(valor);
+            return {
 
 
+                data: null,
+
+                error: {
+
+                    message: "El valor debe ser mayor a cero"
+
+                }
 
 
+            };
 
 
-
-
-        const nuevoSaldo =
-
-            Number(user.total_ventas || 0)
-
-            -
-
-            nuevoEntregado;
+        }
 
 
 
 
 
+        // Guardar entrega
+        // El trigger de Supabase actualizará
+        // dinero_entregado y saldo_pendiente
 
 
+        const { data, error } = await supabase
 
+            .from("entregas_dinero")
 
+            .insert([
 
-        const respuesta = await supabase
+                {
 
-            .from("usuarios")
+                    usuario_id: id,
 
-            .update({
+                    valor: Number(valor)
 
-                dinero_entregado:nuevoEntregado,
+                }
 
-                saldo_pendiente:nuevoSaldo
-
-            })
-
-            .eq(
-                "id",
-                id
-            )
+            ])
 
             .select()
 
@@ -291,13 +260,18 @@ class User {
 
 
 
+        if (error) {
 
 
+            return {
 
-        if(respuesta.error){
+
+                data: null,
+
+                error
 
 
-            return respuesta;
+            };
 
 
         }
@@ -306,37 +280,27 @@ class User {
 
 
 
+        // Obtener usuario actualizado
+
+        const usuarioActualizado = await this.obtenerPorId(id);
 
 
 
 
-        await supabase
-
-            .from("entregas_dinero")
-
-            .insert([{
+        return {
 
 
-                usuario_id:id,
+            data: usuarioActualizado.data,
+
+            error: usuarioActualizado.error
 
 
-                valor:Number(valor)
-
-
-
-            }]);
-
-
-
-
-
-
-
-        return respuesta;
+        };
 
 
 
     }
+
 
 
 
