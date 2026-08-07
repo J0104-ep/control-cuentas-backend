@@ -1,22 +1,178 @@
 const supabase = require("../config/supabase");
 
-
 class User {
 
 
-    // =========================
-    // OBTENER TODOS LOS USUARIOS
-    // =========================
+// =========================
+// OBTENER TODOS LOS USUARIOS
+// =========================
 
-    static async obtenerTodos() {
+static async obtenerTodos(){
 
-        return await supabase
+    return await supabase
+        .from("usuarios")
+        .select("*")
+        .order("nombre");
 
-            .from("usuarios")
+}
 
-            .select("*")
 
-            .order("nombre");
+
+// =========================
+// OBTENER USUARIO POR ID
+// =========================
+
+static async obtenerPorId(id){
+
+
+    if(!id){
+
+        return {
+
+            data:null,
+
+            error:{
+                message:"ID requerido"
+            }
+
+        };
+
+    }
+
+
+
+    return await supabase
+
+        .from("usuarios")
+
+        .select("*")
+
+        .eq("id",id)
+
+        .single();
+
+
+}
+
+
+
+// =========================
+// LOGIN POR NOMBRE
+// =========================
+
+static async buscarPorNombre(nombre){
+
+
+    return await supabase
+
+        .from("usuarios")
+
+        .select("*")
+
+        .ilike(
+            "nombre",
+            nombre
+        )
+
+        .eq(
+            "activo",
+            true
+        )
+
+        .single();
+
+
+}
+
+
+
+// =========================
+// CREAR USUARIO
+// =========================
+
+static async crear(usuario){
+
+
+    return await supabase
+
+        .from("usuarios")
+
+        .insert([usuario])
+
+        .select()
+
+        .single();
+
+
+}
+
+
+
+// =========================
+// ACTUALIZAR USUARIO
+// =========================
+
+static async actualizar(id,usuario){
+
+
+    return await supabase
+
+        .from("usuarios")
+
+        .update(usuario)
+
+        .eq(
+            "id",
+            id
+        )
+
+        .select()
+
+        .single();
+
+
+}
+
+
+
+// =========================
+// REGISTRAR DINERO ENTREGADO
+// =========================
+
+static async entregarDinero(id,valor){
+
+
+    if(!id){
+
+        return {
+
+            data:null,
+
+            error:{
+                message:"ID de usuario requerido"
+            }
+
+        };
+
+    }
+
+
+
+    valor = Number(valor);
+
+
+
+    if(!valor || valor <= 0){
+
+        return {
+
+            data:null,
+
+            error:{
+                message:"El valor debe ser mayor a cero"
+            }
+
+        };
 
     }
 
@@ -25,40 +181,40 @@ class User {
 
 
     // =========================
-    // OBTENER USUARIO POR ID
+    // OBTENER VENTAS DEL USUARIO
     // =========================
 
-    static async obtenerPorId(id) {
+
+    const {data:usuario,error:errorUsuario}
+
+    = await supabase
+
+    .from("usuarios")
+
+    .select(
+        "total_ventas"
+    )
+
+    .eq(
+        "id",
+        id
+    )
+
+    .single();
 
 
-        if (!id) {
-
-            return {
-
-                data: null,
-
-                error: {
-
-                    message: "ID requerido"
-
-                }
-
-            };
-
-        }
 
 
 
-        return await supabase
+    if(errorUsuario){
 
-            .from("usuarios")
+        return {
 
-            .select("*")
+            data:null,
 
-            .eq("id", id)
+            error:errorUsuario
 
-            .single();
-
+        };
 
     }
 
@@ -67,30 +223,87 @@ class User {
 
 
     // =========================
-    // LOGIN POR NOMBRE
+    // OBTENER ENTREGAS REALIZADAS
     // =========================
 
-    static async buscarPorNombre(nombre) {
+
+    const {data:entregas,error:errorEntregas}
+
+    = await supabase
+
+    .from("entregas_dinero")
+
+    .select(
+        "valor"
+    )
+
+    .eq(
+        "usuario_id",
+        id
+    );
 
 
-        return await supabase
 
-            .from("usuarios")
 
-            .select("*")
 
-            .ilike(
-                "nombre",
-                nombre
-            )
+    if(errorEntregas){
 
-            .eq(
-                "activo",
-                true
-            )
+        return {
 
-            .single();
+            data:null,
 
+            error:errorEntregas
+
+        };
+
+    }
+
+
+
+
+
+    // SUMAR ENTREGAS
+
+    const totalEntregado = entregas.reduce(
+
+        (suma,item)=>{
+
+            return suma + Number(item.valor);
+
+        },
+
+        0
+
+    );
+
+
+
+
+
+
+    const totalVentas = Number(
+        usuario.total_ventas || 0
+    );
+
+
+
+
+
+    // =========================
+    // CALCULAR PENDIENTE
+    // =========================
+
+
+    let pendiente = 
+        totalVentas - totalEntregado;
+
+
+
+    // Evitar negativos
+
+    if(pendiente < 0){
+
+        pendiente = 0;
 
     }
 
@@ -99,209 +312,130 @@ class User {
 
 
     // =========================
-    // CREAR USUARIO
+    // VALIDAR ENTREGA
     // =========================
 
-    static async crear(usuario) {
 
-
-        return await supabase
-
-            .from("usuarios")
-
-            .insert([usuario])
-
-            .select()
-
-            .single();
-
-
-    }
-
-
-
-
-
-    // =========================
-    // ACTUALIZAR USUARIO
-    // =========================
-
-    static async actualizar(id, usuario) {
-
-
-        return await supabase
-
-            .from("usuarios")
-
-            .update(usuario)
-
-            .eq(
-                "id",
-                id
-            )
-
-            .select()
-
-            .single();
-
-
-    }
-
-
-
-
-
-    // =========================
-    // ELIMINAR USUARIO
-    // =========================
-
-    static async eliminar(id) {
-
-
-        return await supabase
-
-            .from("usuarios")
-
-            .delete()
-
-            .eq(
-                "id",
-                id
-            );
-
-
-    }
-
-
-
-
-
-    // =========================
-    // REGISTRAR DINERO ENTREGADO
-    // =========================
-
-    static async entregarDinero(id, valor) {
-
-
-        if (!id) {
-
-
-            return {
-
-
-                data: null,
-
-                error: {
-
-                    message: "ID de usuario requerido"
-
-                }
-
-
-            };
-
-
-        }
-
-
-
-
-
-        if (!valor || Number(valor) <= 0) {
-
-
-            return {
-
-
-                data: null,
-
-                error: {
-
-                    message: "El valor debe ser mayor a cero"
-
-                }
-
-
-            };
-
-
-        }
-
-
-
-
-
-        // Guardar entrega
-        // El trigger de Supabase actualizará
-        // dinero_entregado y saldo_pendiente
-
-
-        const { data, error } = await supabase
-
-            .from("entregas_dinero")
-
-            .insert([
-
-                {
-
-                    usuario_id: id,
-
-                    valor: Number(valor)
-
-                }
-
-            ])
-
-            .select()
-
-            .single();
-
-
-
-
-
-        if (error) {
-
-
-            return {
-
-
-                data: null,
-
-                error
-
-
-            };
-
-
-        }
-
-
-
-
-
-        // Obtener usuario actualizado
-
-        const usuarioActualizado = await this.obtenerPorId(id);
-
-
+    if(valor > pendiente){
 
 
         return {
 
+            data:null,
 
-            data: usuarioActualizado.data,
+            error:{
 
-            error: usuarioActualizado.error
+                message:
 
+                `No puede entregar más de $${pendiente.toLocaleString("es-CO")}`
+
+            }
 
         };
-
 
 
     }
 
 
+
+
+
+    // =========================
+    // GUARDAR ENTREGA
+    // =========================
+
+
+    const {data,error}
+
+    = await supabase
+
+    .from("entregas_dinero")
+
+    .insert([
+
+        {
+
+            usuario_id:id,
+
+            valor:valor
+
+        }
+
+    ])
+
+    .select()
+
+    .single();
+
+
+
+
+
+    if(error){
+
+        return {
+
+            data:null,
+
+            error
+
+        };
+
+    }
+
+
+
+
+
+
+
+    // =========================
+    // DEVOLVER USUARIO ACTUALIZADO
+    // =========================
+
+
+    const actualizado =
+
+    await this.obtenerPorId(id);
+
+
+
+
+
+    return {
+
+        data:actualizado.data,
+
+        error:actualizado.error
+
+    };
+
+
+}
+
+
+
+
+// =========================
+// ELIMINAR USUARIO
+// =========================
+
+static async eliminar(id){
+
+
+    return await supabase
+
+        .from("usuarios")
+
+        .delete()
+
+        .eq(
+            "id",
+            id
+        );
+
+
+}
 
 
 

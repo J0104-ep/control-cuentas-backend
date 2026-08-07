@@ -1,8 +1,11 @@
 const supabase = require("../config/supabase");
 
-
 class Client {
 
+
+    // =========================
+    // OBTENER TODOS LOS CLIENTES
+    // =========================
 
     static async obtenerTodos(){
 
@@ -14,6 +17,10 @@ class Client {
     }
 
 
+
+    // =========================
+    // OBTENER POR ID
+    // =========================
 
     static async obtenerPorId(id){
 
@@ -28,13 +35,19 @@ class Client {
 
 
 
+    // =========================
+    // CREAR CLIENTE
+    // =========================
+
     static async crear(cliente){
 
         return await supabase
         .from("clientes")
         .insert({
 
-            nombre:cliente.nombre
+            nombre: cliente.nombre,
+
+            dia: cliente.dia
 
         })
         .select()
@@ -46,13 +59,19 @@ class Client {
 
 
 
+    // =========================
+    // ACTUALIZAR CLIENTE
+    // =========================
+
     static async actualizar(id,cliente){
 
         return await supabase
         .from("clientes")
         .update({
 
-            nombre:cliente.nombre
+            nombre: cliente.nombre,
+
+            dia: cliente.dia
 
         })
         .eq("id",id)
@@ -65,6 +84,10 @@ class Client {
 
 
 
+    // =========================
+    // ELIMINAR CLIENTE
+    // =========================
+
     static async eliminar(id){
 
         return await supabase
@@ -73,7 +96,6 @@ class Client {
         .eq("id",id);
 
     }
-
 
 
 }

@@ -1,6 +1,5 @@
 const Client = require("../models/Client");
 
-
 const clienteController = {
 
 
@@ -47,7 +46,6 @@ async obtenerTodos(req,res){
 
     }
 
-
 },
 
 
@@ -59,7 +57,6 @@ async obtenerTodos(req,res){
 // ============================
 
 async obtenerPorId(req,res){
-
 
     try{
 
@@ -103,11 +100,7 @@ async obtenerPorId(req,res){
 
     }
 
-
 },
-
-
-
 
 
 
@@ -119,7 +112,6 @@ async obtenerPorId(req,res){
 
 async crear(req,res){
 
-
     try{
 
 
@@ -127,9 +119,11 @@ async crear(req,res){
 
             nombre,
             telefono,
-            direccion
+            direccion,
+            dia
 
         } = req.body;
+
 
 
 
@@ -149,16 +143,24 @@ async crear(req,res){
 
 
 
+
         const nuevoCliente={
 
 
             nombre:nombre.trim(),
 
+
             telefono:
             telefono || null,
 
+
             direccion:
             direccion || null,
+
+
+            dia:
+            dia || null,
+
 
             activo:true
 
@@ -170,9 +172,12 @@ async crear(req,res){
 
 
 
+
+
         const {data,error}=await Client.crear(
             nuevoCliente
         );
+
 
 
 
@@ -196,6 +201,8 @@ async crear(req,res){
 
 
 
+
+
         res.status(201).json({
 
 
@@ -205,6 +212,8 @@ async crear(req,res){
 
 
         });
+
+
 
 
 
@@ -224,9 +233,7 @@ async crear(req,res){
 
     }
 
-
 },
-
 
 
 
@@ -239,7 +246,6 @@ async crear(req,res){
 
 async actualizar(req,res){
 
-
     try{
 
 
@@ -251,9 +257,12 @@ async actualizar(req,res){
 
             nombre,
             telefono,
-            direccion
+            direccion,
+            dia
 
         }=req.body;
+
+
 
 
 
@@ -273,24 +282,36 @@ async actualizar(req,res){
 
 
 
+
+
+
         const {data,error}=await Client.actualizar(
 
             id,
 
             {
 
+
                 nombre:nombre.trim(),
+
 
                 telefono:
                 telefono || null,
 
+
                 direccion:
-                direccion || null
+                direccion || null,
+
+
+                dia:
+                dia || null
 
 
             }
 
         );
+
+
 
 
 
@@ -314,6 +335,8 @@ async actualizar(req,res){
 
 
 
+
+
         res.json({
 
 
@@ -323,6 +346,8 @@ async actualizar(req,res){
 
 
         });
+
+
 
 
 
@@ -342,11 +367,7 @@ async actualizar(req,res){
 
     }
 
-
 },
-
-
-
 
 
 
@@ -359,7 +380,6 @@ async actualizar(req,res){
 
 async eliminar(req,res){
 
-
     try{
 
 
@@ -368,7 +388,10 @@ async eliminar(req,res){
 
 
 
+
         const {error}=await Client.eliminar(id);
+
+
 
 
 
@@ -391,11 +414,15 @@ async eliminar(req,res){
 
 
 
+
+
         res.json({
 
             mensaje:"Cliente eliminado correctamente"
 
         });
+
+
 
 
 
@@ -415,9 +442,7 @@ async eliminar(req,res){
 
     }
 
-
 }
-
 
 
 

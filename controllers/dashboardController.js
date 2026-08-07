@@ -2,7 +2,6 @@ const supabase = require("../config/supabase");
 
 
 
-
 // =====================================
 // FECHA COLOMBIA
 // =====================================
@@ -22,7 +21,6 @@ const obtenerFechaColombia = () => {
 
 
 
-
 // =====================================
 // DASHBOARD GENERAL
 // =====================================
@@ -37,10 +35,10 @@ const hoy = obtenerFechaColombia();
 
 
 
+
 // =====================================
 // TOTAL CLIENTES
 // =====================================
-
 
 const {count:totalClientes,error:errorClientes}=await supabase
 
@@ -58,12 +56,9 @@ throw errorClientes;
 
 
 
-
-
 // =====================================
 // FACTURAS DEL DIA
 // =====================================
-
 
 const {data:facturas,error}=await supabase
 
@@ -71,34 +66,25 @@ const {data:facturas,error}=await supabase
 
 .select(`
 
-*,
+    *,
 
-clientes(nombre),
+    clientes(nombre),
 
-usuarios(nombre)
+    usuarios(nombre)
 
 `)
 
 .eq(
-
-"fecha",
-
-hoy
-
+    "fecha",
+    hoy
 )
 
 .order(
-
-"created_at",
-
-{
-
-ascending:false
-
-}
-
+    "created_at",
+    {
+        ascending:false
+    }
 );
-
 
 
 
@@ -110,19 +96,15 @@ throw error;
 
 
 
-
-
-
 // =====================================
 // TOTAL VENDIDO HOY
 // =====================================
-
 
 const totalVentas = facturas.reduce(
 
 (total,factura)=>{
 
-return total + Number(factura.valor || 0);
+    return total + Number(factura.valor || 0);
 
 },
 
@@ -137,12 +119,52 @@ return total + Number(factura.valor || 0);
 
 
 
+// =====================================
+// TOTAL ENTREGADO HOY
+// =====================================
+
+const {data:entregas,error:errorEntregas}=await supabase
+
+.from("entregas_dinero")
+
+.select("valor")
+
+.eq(
+    "fecha",
+    hoy
+);
+
+
+
+if(errorEntregas)
+throw errorEntregas;
+
+
+
+
+
+const totalEntregado = entregas.reduce(
+
+(total,entrega)=>{
+
+    return total + Number(entrega.valor || 0);
+
+},
+
+0
+
+);
+
+
+
+
+
+
 
 
 // =====================================
 // USUARIOS ACTIVOS
 // =====================================
-
 
 const {data:usuarios,error:errorUsuarios}=await supabase
 
@@ -150,25 +172,20 @@ const {data:usuarios,error:errorUsuarios}=await supabase
 
 .select(`
 
-id,
+    id,
 
-nombre,
+    nombre,
 
-dinero_entregado,
+    dinero_entregado,
 
-saldo_pendiente
+    saldo_pendiente
 
 `)
 
 .eq(
-
-"activo",
-
-true
-
+    "activo",
+    true
 );
-
-
 
 
 
@@ -182,11 +199,9 @@ throw errorUsuarios;
 
 
 
-
 // =====================================
 // RESUMEN POR TRABAJADOR DEL DIA
 // =====================================
-
 
 const resumenUsuarios = usuarios.map(usuario=>{
 
@@ -202,12 +217,11 @@ factura.usuario_id === usuario.id
 
 
 
-
 const totalVendido = facturasUsuario.reduce(
 
 (total,factura)=>{
 
-return total + Number(factura.valor || 0);
+    return total + Number(factura.valor || 0);
 
 },
 
@@ -218,14 +232,11 @@ return total + Number(factura.valor || 0);
 
 
 
-
 const entregado = Number(
 
 usuario.dinero_entregado || 0
 
 );
-
-
 
 
 
@@ -248,8 +259,13 @@ dineroEntregado:entregado,
 
 saldoPendiente:
 
-totalVendido - entregado
+Math.max(
 
+totalVendido - entregado,
+
+0
+
+)
 
 
 };
@@ -270,7 +286,6 @@ totalVendido - entregado
 // RESPUESTA
 // =====================================
 
-
 res.json({
 
 
@@ -280,10 +295,14 @@ fecha:hoy,
 totalVentas,
 
 
+totalEntregado,
+
+
 totalClientes,
 
 
-totalUsuarios:
+
+totalTrabajadores:
 
 usuarios.length,
 
@@ -311,7 +330,9 @@ facturas.slice(0,5)
 
 
 
+
 }catch(error){
+
 
 
 console.error(
@@ -342,13 +363,8 @@ mensaje:error.message
 
 
 
-
-
-
 module.exports={
 
-
 obtenerDashboard
-
 
 };

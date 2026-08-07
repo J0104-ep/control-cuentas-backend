@@ -6,9 +6,7 @@ const usuarioController = require("../controllers/usuarioController");
 
 
 
-// =========================
-// OBTENER TODOS
-// =========================
+// Obtener todos
 
 router.get(
     "/",
@@ -17,9 +15,7 @@ router.get(
 
 
 
-// =========================
-// OBTENER POR ID
-// =========================
+// Obtener por ID
 
 router.get(
     "/:id",
@@ -28,9 +24,7 @@ router.get(
 
 
 
-// =========================
-// CREAR
-// =========================
+// Crear
 
 router.post(
     "/",
@@ -39,9 +33,7 @@ router.post(
 
 
 
-// =========================
-// ACTUALIZAR
-// =========================
+// Actualizar
 
 router.put(
     "/:id",
@@ -50,20 +42,7 @@ router.put(
 
 
 
-// =========================
-// ELIMINAR
-// =========================
-
-router.delete(
-    "/:id",
-    usuarioController.eliminar
-);
-
-
-
-// =========================
-// REGISTRAR ENTREGA DE DINERO
-// =========================
+// Registrar entrega
 
 router.post(
     "/:id/entrega",

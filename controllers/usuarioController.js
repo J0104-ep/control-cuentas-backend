@@ -13,21 +13,16 @@ async obtenerTodos(req,res){
 
     try{
 
-
         const {data,error} = await User.obtenerTodos();
-
 
 
         if(error){
 
             return res.status(400).json({
-
                 mensaje:error.message
-
             });
 
         }
-
 
 
         res.json(data);
@@ -35,7 +30,6 @@ async obtenerTodos(req,res){
 
 
     }catch(error){
-
 
         res.status(500).json({
 
@@ -45,13 +39,9 @@ async obtenerTodos(req,res){
 
         });
 
-
     }
 
-
 },
-
-
 
 
 
@@ -84,31 +74,23 @@ async obtenerPorId(req,res){
 
 
 
-
-        const respuesta = await User.obtenerPorId(id);
-
+        const {data,error}= await User.obtenerPorId(id);
 
 
-        if(respuesta.error){
 
+        if(error){
 
             return res.status(400).json({
 
-                mensaje:respuesta.error.message
+                mensaje:error.message
 
             });
-
 
         }
 
 
 
-
-
-
-
-        if(!respuesta.data){
-
+        if(!data){
 
             return res.status(404).json({
 
@@ -116,17 +98,11 @@ async obtenerPorId(req,res){
 
             });
 
-
         }
 
 
 
-
-
-
-
-        res.json(respuesta.data);
-
+        res.json(data);
 
 
 
@@ -134,10 +110,7 @@ async obtenerPorId(req,res){
     }catch(error){
 
 
-        console.error(
-            "Error obteniendo usuario:",
-            error
-        );
+        console.error(error);
 
 
         res.status(500).json({
@@ -148,9 +121,7 @@ async obtenerPorId(req,res){
 
         });
 
-
     }
-
 
 },
 
@@ -159,12 +130,12 @@ async obtenerPorId(req,res){
 
 
 
-
 // =========================
-// LOGIN POR NOMBRE
+// LOGIN
 // =========================
 
 async login(req,res){
+
 
     try{
 
@@ -186,15 +157,12 @@ async login(req,res){
 
 
 
-
         const {data,error}=await User.buscarPorNombre(nombre);
 
 
 
 
-
         if(error || !data){
-
 
             return res.status(404).json({
 
@@ -202,9 +170,7 @@ async login(req,res){
 
             });
 
-
         }
-
 
 
 
@@ -217,7 +183,6 @@ async login(req,res){
             usuario:data
 
         });
-
 
 
 
@@ -244,12 +209,12 @@ async login(req,res){
 
 
 
-
 // =========================
 // CREAR USUARIO
 // =========================
 
 async crear(req,res){
+
 
     try{
 
@@ -285,23 +250,16 @@ async crear(req,res){
 
 
             activo:
-
             estado === "Inactivo"
-
             ?
-
             false
-
             :
-
             true,
 
 
             total_ventas:0,
 
-
             dinero_entregado:0,
-
 
             saldo_pendiente:0
 
@@ -313,9 +271,9 @@ async crear(req,res){
 
 
 
-
-        const {data,error}=await User.crear(nuevoUsuario);
-
+        const {data,error}=await User.crear(
+            nuevoUsuario
+        );
 
 
 
@@ -336,7 +294,6 @@ async crear(req,res){
 
 
 
-
         res.json({
 
             mensaje:"Usuario creado correctamente",
@@ -344,8 +301,6 @@ async crear(req,res){
             usuario:data
 
         });
-
-
 
 
 
@@ -380,24 +335,22 @@ async crear(req,res){
 
 async actualizar(req,res){
 
+
     try{
 
 
         const {id}=req.params;
 
 
-
-        const datos={
-
+        let datos={
             ...req.body
-
         };
 
 
 
 
 
-        if(datos.estado){
+        if(datos.estado !== undefined){
 
 
             datos.activo =
@@ -405,6 +358,66 @@ async actualizar(req,res){
 
 
             delete datos.estado;
+
+
+        }
+
+
+
+
+
+
+        if(datos.total_ventas !== undefined){
+
+
+            datos.total_ventas =
+            Math.max(
+                0,
+                Number(datos.total_ventas)
+            );
+
+
+        }
+
+
+
+
+
+
+
+        if(datos.dinero_entregado !== undefined){
+
+
+            datos.dinero_entregado =
+            Math.max(
+                0,
+                Number(datos.dinero_entregado)
+            );
+
+
+        }
+
+
+
+
+
+
+
+        if(
+            datos.total_ventas !== undefined &&
+            datos.dinero_entregado !== undefined
+        ){
+
+
+            datos.saldo_pendiente =
+            Math.max(
+
+                0,
+
+                datos.total_ventas -
+                datos.dinero_entregado
+
+            );
 
 
         }
@@ -445,6 +458,7 @@ async actualizar(req,res){
 
 
 
+
         res.json({
 
             mensaje:"Usuario actualizado correctamente",
@@ -457,8 +471,10 @@ async actualizar(req,res){
 
 
 
-
     }catch(error){
+
+
+        console.error(error);
 
 
         res.status(500).json({
@@ -481,81 +497,13 @@ async actualizar(req,res){
 
 
 
-// =========================
-// ELIMINAR USUARIO
-// =========================
-
-async eliminar(req,res){
-
-    try{
-
-
-        const {id}=req.params;
-
-
-
-        const {error}=await User.eliminar(id);
-
-
-
-
-
-        if(error){
-
-
-            return res.status(400).json({
-
-                mensaje:error.message
-
-            });
-
-
-        }
-
-
-
-
-
-
-        res.json({
-
-            mensaje:"Usuario eliminado correctamente"
-
-        });
-
-
-
-
-
-
-    }catch(error){
-
-
-        res.status(500).json({
-
-            mensaje:"Error del servidor",
-
-            error:error.message
-
-        });
-
-
-    }
-
-
-},
-
-
-
-
-
-
 
 // =========================
-// REGISTRAR DINERO ENTREGADO
+// REGISTRAR ENTREGA
 // =========================
 
 async entregarDinero(req,res){
+
 
     try{
 
@@ -569,13 +517,36 @@ async entregarDinero(req,res){
 
 
 
-
         if(!valor){
 
 
             return res.status(400).json({
 
-                mensaje:"El valor es obligatorio"
+                mensaje:"Debe ingresar un valor"
+
+            });
+
+
+        }
+
+
+
+
+
+
+        const valorNumero =
+        Number(valor);
+
+
+
+
+
+        if(valorNumero <= 0){
+
+
+            return res.status(400).json({
+
+                mensaje:"El valor debe ser mayor a cero"
 
             });
 
@@ -588,11 +559,12 @@ async entregarDinero(req,res){
 
 
 
-        const {data,error}=await User.entregarDinero(
+        const resultado =
+        await User.entregarDinero(
 
             id,
 
-            valor
+            valorNumero
 
         );
 
@@ -601,17 +573,19 @@ async entregarDinero(req,res){
 
 
 
-        if(error){
+
+        if(resultado.error){
 
 
             return res.status(400).json({
 
-                mensaje:error.message
+                mensaje:resultado.error.message
 
             });
 
 
         }
+
 
 
 
@@ -622,7 +596,7 @@ async entregarDinero(req,res){
 
             mensaje:"Dinero registrado correctamente",
 
-            usuario:data
+            usuario:resultado.data
 
         });
 
@@ -632,6 +606,13 @@ async entregarDinero(req,res){
 
 
     }catch(error){
+
+
+        console.error(
+            "Error entrega:",
+            error
+        );
+
 
 
         res.status(500).json({
@@ -650,7 +631,11 @@ async entregarDinero(req,res){
 
 
 
+
+
 };
+
+
 
 
 module.exports = usuarioController;
