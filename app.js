@@ -1,35 +1,27 @@
 const express = require("express");
 const cors = require("cors");
 
-const authRoutes = require("./routes/auth");
-const usuarioRoutes = require("./routes/usuarios");
-const clienteRoutes = require("./routes/clientes");
-const facturaRoutes = require("./routes/facturas");
-const dashboardRoutes = require("./routes/dashboard");
-
 const app = express();
 
-
-app.use(cors());
+app.use(cors({
+    origin: [
+        "https://control-cuentas-frontend-y5h9.vercel.app",
+        "http://localhost:5173"
+    ],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 app.use(express.json());
 
+app.get("/", (req, res) => {
+    res.status(200).send("Backend funcionando correctamente");
+});
 
-
-// ======================
-// RUTAS
-// ======================
-
-
-app.use("/auth", authRoutes);
-
-app.use("/usuarios", usuarioRoutes);
-
-app.use("/clientes", clienteRoutes);
-
-app.use("/facturas", facturaRoutes);
-
-app.use("/dashboard", dashboardRoutes);
-
+app.use("/auth", require("./routes/auth"));
+app.use("/usuarios", require("./routes/usuarios"));
+app.use("/clientes", require("./routes/clientes"));
+app.use("/facturas", require("./routes/facturas"));
+app.use("/dashboard", require("./routes/dashboard"));
 
 module.exports = app;
